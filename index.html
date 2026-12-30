@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Python Studio</title>
+  <!-- सही Skulpt CDN लिंक -->
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { margin: 0; background: #121212; color: #fff; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #1e1e1e; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; }
+    header h2 { margin: 0; font-size: 16px; color: #ffd54f; }
+    .btn { background: #2e7d32; color: white; border: none; padding: 8px 14px; border-radius: 5px; font-weight: bold; font-size: 13px; }
+    .btn-save { background: #1565c0; margin-right: 5px; }
+    .file-bar { background: #181818; padding: 8px 12px; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid #2a2a2a; }
+    input, select { background: #252525; color: #fff; border: 1px solid #444; padding: 6px 8px; border-radius: 4px; font-size: 13px; }
+    input { width: 110px; }
+    textarea { flex: 1; background: #141414; color: #a5d6a7; border: none; padding: 12px; font-family: monospace; font-size: 14px; resize: none; outline: none; }
+    #output-panel { height: 48%; background: #1c1c1c; border-top: 2px solid #ffd54f; display: flex; flex-direction: column; overflow: auto; padding: 8px; }
+    #mycanvas { margin: auto; background: #181818; border-radius: 8px; }
+    #output { font-family: monospace; font-size: 12px; color: #ff8a80; white-space: pre-wrap; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>🐍 My Python IDE</h2>
+    <div>
+      <button class="btn btn-save" onclick="saveFile()">💾 Save</button>
+      <button class="btn" onclick="runPython()">▶ Run</button>
+    </div>
+  </header>
+
+  <div class="file-bar">
+    <input type="text" id="filename" value="art.py" placeholder="file.py">
+    <select id="savedFiles" onchange="loadFile()">
+      <option value="">-- Saved Files --</option>
+    </select>
+    <button onclick="deleteFile()" style="background:#c62828; color:white; border:none; padding:6px 10px; border-radius:4px;">🗑</button>
+  </div>
+
+  <textarea id="code" spellcheck="false">import turtle
+
+t = turtle.Turtle()
+t.speed(0)
+colors = ["#FFFFFF", "#FFD700"]
+
+for i in range(45):
+    t.pencolor(colors[i % 2])
+    for side in range(4):
+        t.forward(110 - i * 1.5)
+        t.right(91)
+</textarea>
+
+  <div id="output-panel">
+    <div id="mycanvas"></div>
+    <pre id="output"></pre>
+  </div>
+
+  <script>
+    window.onload = updateFileList;
+
+    function saveFile() {
+      const name = document.getElementById("filename").value.trim();
+      const code = document.getElementById("code").value;
+      if (!name) return alert("फाइल का नाम लिखें (जैसे art.py)");
+      let files = JSON.parse(localStorage.getItem("my_py_files") || "{}");
+      files[name] = code;
+      localStorage.setItem("my_py_files", JSON.stringify(files));
+      updateFileList();
+      alert(name + " सेव हो गई!");
+    }
+
+    function updateFileList() {
+      const select = document.getElementById("savedFiles");
+      const files = JSON.parse(localStorage.getItem("my_py_files") || "{}");
+      select.innerHTML = '<option value="">-- Saved Files --</option>';
+      for (let name in files) {
+        let opt = document.createElement("option");
+        opt.value = name;
+        opt.innerText = name;
+        select.appendChild(opt);
+      }
+    }
+
+    function loadFile() {
+      const name = document.getElementById("savedFiles").value;
+      if (!name) return;
+      const files = JSON.parse(localStorage.getItem("my_py_files") || "{}");
+      document.getElementById("filename").value = name;
+      document.getElementById("code").value = files[name];
+    }
+
+    function deleteFile() {
+      const name = document.getElementById("filename").value.trim();
+      let files = JSON.parse(localStorage.getItem("my_py_files") || "{}");
+      if (files[name]) {
+        delete files[name];
+        localStorage.setItem("my_py_files", JSON.stringify(files));
+        updateFileList();
+        alert(name + " डिलीट हो गई!");
+      }
+    }
+
+    function outf(text) {
+      document.getElementById("output").innerText += text;
+    }
+
+    function builtinRead(x) {
+      if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined)
+        throw "File not found: '" + x + "'";
+      return Sk.builtinFiles["files"][x];
+    }
+
+    function runPython() {
+      const prog = document.getElementById("code").value;
+      document.getElementById("output").innerText = "";
+      document.getElementById("mycanvas").innerHTML = "";
+
+      Sk.pre = "output";
+      Sk.configure({ output: outf, read: builtinRead });
+      (Sk.TurtleGraphics || (Sk.TurtleGraphics = {})).target = 'mycanvas';
+      Sk.TurtleGraphics.width = 300;
+      Sk.TurtleGraphics.height = 260;
+
+      Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, prog, true))
+        .catch(err => {
+          document.getElementById("output").innerText = err.toString();
+        });
+    }
+  </script>
+</body>
+</html>
