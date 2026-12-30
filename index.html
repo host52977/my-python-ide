@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Python Studio</title>
-  <!-- सही Skulpt CDN लिंक -->
   <script src="https://jsdelivr.net"></script>
   <script src="https://jsdelivr.net"></script>
   <style>
@@ -45,13 +44,22 @@
 
 t = turtle.Turtle()
 t.speed(0)
+t.hideturtle()
+
 colors = ["#FFFFFF", "#FFD700"]
 
 for i in range(45):
+    y_offset = -90 + (i * 2.5)
+    current_size = 15 + (i * 1.8)
     t.pencolor(colors[i % 2])
     for side in range(4):
-        t.forward(110 - i * 1.5)
-        t.right(91)
+        t.penup()
+        t.goto(0, y_offset)
+        t.setheading(side * 90 + (i * 2.5))
+        t.pendown()
+        t.forward(current_size)
+        t.right(135)
+        t.forward(current_size * 0.7)
 </textarea>
 
   <div id="output-panel">
@@ -115,6 +123,10 @@ for i in range(45):
     }
 
     function runPython() {
+      if (typeof Sk === "undefined") {
+        alert("इंटरनेट ऑन रखें और 2 सेकंड रुक कर फिर Run दबाएं।");
+        return;
+      }
       const prog = document.getElementById("code").value;
       document.getElementById("output").innerText = "";
       document.getElementById("mycanvas").innerHTML = "";
